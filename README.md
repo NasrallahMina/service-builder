@@ -1,46 +1,240 @@
-# Getting Started with Create React App
+# Dynamic Form Creator
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A powerful React-based form builder that allows you to create dynamic service forms with drag-and-drop functionality. Build complex forms with validations, lookups, business rules, and export them as JSON configurations.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+### 🎯 Core Functionality
+- **Drag & Drop Interface**: Intuitive form building with drag-and-drop field placement
+- **Multiple Field Types**: Support for 16+ field types including text, number, select, date, file upload, and more
+- **Real-time Preview**: See your form as you build it
+- **JSON Export**: Export form configurations as JSON for use in other applications
 
-### `npm start`
+### 🔧 Field Types
+- **Text Input**: Single-line text fields
+- **Textarea**: Multi-line text areas
+- **Number**: Numeric inputs with min/max/step validation
+- **Email**: Email address fields with built-in validation
+- **Password**: Secure password input fields
+- **Select**: Dropdown selection fields
+- **Multi-Select**: Multiple selection with checkboxes
+- **Checkbox**: Single checkbox fields
+- **Radio Group**: Radio button groups
+- **Date**: Date picker fields
+- **Date & Time**: Combined date and time pickers
+- **Time**: Time picker fields
+- **File Upload**: File upload with multiple file support
+- **Hidden**: Hidden form fields
+- **Section**: Section headers for organization
+- **Divider**: Visual dividers
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+### ✅ Validation System
+- **Required Fields**: Mark fields as required
+- **Length Validation**: Min/max length for text fields
+- **Range Validation**: Min/max values for numeric fields
+- **Pattern Matching**: Custom regex validation
+- **Email/URL Validation**: Built-in format validation
+- **Custom Validation**: Support for custom validation functions
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### 🔍 Lookup System
+- **Static Options**: Define options directly in the form
+- **API Integration**: Fetch options from REST APIs
+- **Database Queries**: Connect to database for dynamic options
+- **Filtering**: Support for filtered lookups
 
-### `npm test`
+### 🎛️ Business Rules Engine
+- **Conditional Logic**: Show/hide fields based on conditions
+- **Field Dependencies**: Enable/disable fields based on other field values
+- **Dynamic Validation**: Set required status dynamically
+- **Value Setting**: Auto-populate fields based on conditions
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 🎨 Modern UI
+- **Responsive Design**: Works on desktop, tablet, and mobile
+- **Modern Styling**: Clean, professional interface
+- **Drag Overlays**: Visual feedback during drag operations
+- **Field Properties Panel**: Comprehensive field configuration
+- **Real-time Updates**: Instant preview of changes
 
-### `npm run build`
+## Getting Started
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Prerequisites
+- Node.js 16+ 
+- npm or yarn
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Installation
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd form-creator
+```
 
-### `npm run eject`
+2. Install dependencies:
+```bash
+npm install
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+3. Start the development server:
+```bash
+npm start
+```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+4. Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## Usage
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+### Building Forms
 
-## Learn More
+1. **Add Fields**: Drag fields from the left palette to the form canvas
+2. **Configure Properties**: Select a field to edit its properties in the right panel
+3. **Set Validations**: Add validation rules for each field
+4. **Configure Lookups**: Set up dynamic options for select fields
+5. **Preview**: Use the preview mode to test your form
+6. **Export**: Export the form configuration as JSON
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Form Configuration Structure
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+The exported JSON follows this structure:
+
+```json
+{
+  "id": "form-1",
+  "name": "Contact Form",
+  "description": "A sample contact form",
+  "version": "1.0.0",
+  "sections": [
+    {
+      "id": "section-1",
+      "title": "Contact Information",
+      "fields": [
+        {
+          "id": "field-1",
+          "type": "text",
+          "name": "firstName",
+          "label": "First Name",
+          "required": true,
+          "validations": [
+            {
+              "type": "required",
+              "message": "First name is required"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "submitText": "Submit",
+    "resetText": "Reset",
+    "showProgress": true,
+    "allowSave": true,
+    "theme": "default"
+  }
+}
+```
+
+### Using Exported Forms
+
+The exported JSON can be used with the included `FormRenderer` component:
+
+```tsx
+import FormRenderer from './components/renderer/FormRenderer';
+import { importFormConfig } from './utils/export';
+
+const formConfig = importFormConfig(jsonString);
+
+<FormRenderer
+  config={formConfig}
+  onSubmit={(data) => console.log('Form submitted:', data)}
+  onSave={(data) => console.log('Form saved:', data)}
+/>
+```
+
+## API Reference
+
+### FormConfig Interface
+
+```typescript
+interface FormConfig {
+  id: string;
+  name: string;
+  description?: string;
+  version: string;
+  createdAt: string;
+  updatedAt: string;
+  sections: FormSection[];
+  businessRules: BusinessRule[];
+  settings: FormSettings;
+}
+```
+
+### FormField Interface
+
+```typescript
+interface FormField {
+  id: string;
+  type: FieldType;
+  name: string;
+  label: string;
+  placeholder?: string;
+  description?: string;
+  defaultValue?: any;
+  required: boolean;
+  disabled: boolean;
+  visible: boolean;
+  order: number;
+  validations: ValidationRule[];
+  lookup?: LookupConfig;
+  businessRules: BusinessRule[];
+  // ... field-specific properties
+}
+```
+
+## Customization
+
+### Adding New Field Types
+
+1. Create a new field component in `src/components/fields/`
+2. Add the field type to the `FieldType` union in `src/types/form.ts`
+3. Update the `FieldRenderer` component to handle the new type
+4. Add the field to the palette in `FieldPalette.tsx`
+
+### Custom Validation
+
+Add custom validation functions in `src/utils/validation.ts`:
+
+```typescript
+export const validateCustomRule = (rule: ValidationRule, value: any): string | null => {
+  // Your custom validation logic
+  if (/* validation fails */) {
+    return rule.message;
+  }
+  return null;
+};
+```
+
+### Styling
+
+The application uses CSS modules and custom CSS classes. Main styles are in `src/App.css`. You can customize:
+
+- Color scheme
+- Typography
+- Spacing
+- Component styling
+- Responsive breakpoints
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.
+
+## Support
+
+For support and questions, please open an issue in the repository.
